@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TucuMatch 🎓 - Ramiro & Sofía</title>
+    <!-- Tailwind CSS para diseño moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome para iconos atractivos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+        }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12 text-slate-800">
+
+    <!-- Header / Navbar -->
+    <header class="bg-white/80 backdrop-blur-md border-b border-slate-100 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-tr from-indigo-500 to-violet-600 text-white p-2.5 rounded-2xl shadow-md shadow-indigo-200">
+                    <i class="fa-solid fa-location-dot text-xl animate-bounce"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-2xl tracking-tight bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">TucuMatch</h1>
+                    <p class="text-xs text-slate-500 font-medium">¿Cuándo coincidimos en San Miguel? 📍</p>
+                </div>
+            </div>
+            <!-- Date range indicator -->
+            <div class="bg-slate-100 px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 flex items-center gap-2">
+                <i class="fa-regular fa-calendar-days text-indigo-500 text-sm"></i>
+                <span>22 de Mayo — 20 de Julio, 2026</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 mt-8">
+        
+        <!-- Welcome Banner -->
+        <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 md:p-8 shadow-xl mb-8 relative overflow-hidden">
+            <div class="absolute -right-10 -bottom-10 opacity-10 text-[180px] pointer-events-none">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div class="relative z-10 max-w-2xl">
+                <span class="bg-indigo-500/30 text-indigo-300 border border-indigo-500/30 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Desafío 20 Minutos</span>
+                <h2 class="text-2xl md:text-3xl font-extrabold mt-3">¡Hola Ramiro y Sofía! 👋</h2>
+                <p class="text-slate-300 text-sm md:text-base mt-2 leading-relaxed">
+                    Planifiquen sus viajes fácilmente. Marquen sus ubicaciones para cada día y coordinen sus agendas para esos mates pendientes en San Miguel de Tucumán.
+                </p>
+            </div>
+        </div>
+
+        <!-- Sync & Share Section -->
+        <section class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 mb-8">
+            <h3 class="font-bold text-lg mb-4 flex items-center gap-2 text-slate-800">
+                <i class="fa-solid fa-share-nodes text-indigo-500"></i>
+                Sincronizar Calendarios sin Base de Datos
+            </h3>
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Export -->
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-100">
+                    <h4 class="font-bold text-sm text-slate-700 mb-1">1. Copiá tu código de viaje</h4>
+                    <p class="text-xs text-slate-500 mb-3">Hacé tus cambios abajo, copiá este código y mandáselo a tu compañero.</p>
+                    <div class="flex gap-2">
+                        <input id="shareCodeInput" type="text" readonly class="bg-white border border-slate-200 text-slate-600 text-xs rounded-xl px-3 py-2 flex-grow focus:outline-none focus:ring-2 focus:ring-indigo-500/20 font-mono" value="...">
+                        <button onclick="copyShareCode()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all flex items-center gap-2 shadow-md shadow-indigo-100">
+                            <i class="fa-regular fa-copy"></i> Copiar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Import -->
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-100">
+                    <h4 class="font-bold text-sm text-slate-700 mb-1">2. Importá el código de tu partner</h4>
+                    <p class="text-xs text-slate-500 mb-3">Pegá acá el código que te mandaron para cruzar las agendas.</p>
+                    <div class="flex gap-2">
+                        <input id="importCodeInput" type="text" placeholder="Pegá el código acá..." class="bg-white border border-slate-200 text-slate-800 text-xs rounded-xl px-3 py-2 flex-grow focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono">
+                        <button onclick="importPartnerCode()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all flex items-center gap-2 shadow-md shadow-emerald-100">
+                            <i class="fa-solid fa-file-import"></i> Cargar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Tabbing System -->
+        <div class="flex justify-center bg-slate-100 p-1.5 rounded-2xl mb-8 max-w-md mx-auto">
+            <button onclick="switchTab('ramiro')" id="tab-ramiro" class="tab-btn flex-1 py-3 text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-2 bg-white text-slate-900 shadow-sm">
+                <i class="fa-solid fa-mountain text-amber-600"></i> Ramiro
+            </button>
+            <button onclick="switchTab('sofia')" id="tab-sofia" class="tab-btn flex-1 py-3 text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900">
+                <i class="fa-solid fa-tree-city text-purple-600"></i> Sofía
+            </button>
+            <button onclick="switchTab('match')" id="tab-match" class="tab-btn flex-1 py-3 text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 relative">
+                <i class="fa-solid fa-heart text-rose-500 animate-pulse"></i> ¡Match!
+                <span id="matchBadge" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold">0</span>
+            </button>
+        </div>
+
+        <!-- RAMIRO TAB -->
+        <div id="panel-ramiro" class="tab-panel">
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Control Panel -->
+                <div class="space-y-6">
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-amber-500/10 flex items-center justify-center text-amber-600 text-xl font-bold">
+                                R
+                            </div>
+                            <div>
+                                <h3 class="font-extrabold text-lg">Perfil de Ramiro</h3>
+                                <p class="text-xs text-slate-500">Santa María, Catamarca ⛰️</p>
+                            </div>
+                        </div>
+
+                        <hr class="border-slate-100 my-4">
+
+                        <!-- Active Selector Guide -->
+                        <div class="space-y-3">
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Cómo editar tus días:</p>
+                            <div class="p-3 bg-amber-50 rounded-xl border border-amber-100 flex items-center gap-3">
+                                <span class="w-4 h-4 rounded-full bg-amber-500 block shrink-0"></span>
+                                <span class="text-xs font-semibold text-amber-900">Naranja = En Santa María ⛰️</span>
+                            </div>
+                            <div class="p-3 bg-indigo-50 rounded-xl border border-indigo-100 flex items-center gap-3">
+                                <span class="w-4 h-4 rounded-full bg-indigo-600 block shrink-0"></span>
+                                <span class="text-xs font-semibold text-indigo-900">Azul = En San Miguel 🎓</span>
+                            </div>
+                        </div>
+
+                        <!-- Bulk actions -->
+                        <div class="mt-6 pt-6 border-t border-slate-100 space-y-2">
+                            <p class="text-xs font-semibold text-slate-600">Carga Inteligente:</p>
+                            <button onclick="bulkSetLocation('ramiro', 'San Miguel')" class="w-full text-left bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold px-3 py-2 rounded-xl transition-all flex items-center justify-between">
+                                <span>Lunes a Viernes en San Miguel 🎓</span>
+                                <i class="fa-solid fa-bolt"></i>
+                            </button>
+                            <button onclick="bulkSetLocation('ramiro', 'Santa Maria')" class="w-full text-left bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-bold px-3 py-2 rounded-xl transition-all flex items-center justify-between">
+                                <span>Fines de Semana en Santa María ⛰️</span>
+                                <i class="fa-solid fa-bolt"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calendar -->
+                <div class="lg:col-span-2 bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+                    <div class="flex justify-between items-center mb-6">
+                        <h4 class="font-extrabold text-lg text-slate-800">Calendario de Viajes</h4>
+                        <span class="text-xs text-slate-400 font-medium">Hacé clic en cualquier fecha para cambiar tu estado</span>
+                    </div>
+                    <!-- Calendar Viewport -->
+                    <div id="calendar-ramiro" class="space-y-6"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SOFIA TAB -->
+        <div id="panel-sofia" class="tab-panel hidden">
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Control Panel -->
+                <div class="space-y-6">
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-purple-500/10 flex items-center justify-center text-purple-600 text-xl font-bold">
+                                S
+                            </div>
+                            <div>
+                                <h3 class="font-extrabold text-lg">Perfil de Sofía</h3>
+                                <p class="text-xs text-slate-500">Alberdi, Tucumán 🏡</p>
+                            </div>
+                        </div>
+
+                        <hr class="border-slate-100 my-4">
+
+                        <!-- Active Selector Guide -->
+                        <div class="space-y-3">
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Cómo editar tus días:</p>
+                            <div class="p-3 bg-purple-50 rounded-xl border border-purple-100 flex items-center gap-3">
+                                <span class="w-4 h-4 rounded-full bg-purple-500 block shrink-0"></span>
+                                <span class="text-xs font-semibold text-purple-900">Violeta = En Alberdi 🏡</span>
+                            </div>
+                            <div class="p-3 bg-indigo-50 rounded-xl border border-indigo-100 flex items-center gap-3">
+                                <span class="w-4 h-4 rounded-full bg-indigo-600 block shrink-0"></span>
+                                <span class="text-xs font-semibold text-indigo-900">Azul = En San Miguel 🎓</span>
+                            </div>
+                        </div>
+
+                        <!-- Bulk actions -->
+                        <div class="mt-6 pt-6 border-t border-slate-100 space-y-2">
+                            <p class="text-xs font-semibold text-slate-600">Carga Inteligente:</p>
+                            <button onclick="bulkSetLocation('sofia', 'San Miguel')" class="w-full text-left bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold px-3 py-2 rounded-xl transition-all flex items-center justify-between">
+                                <span>Lunes a Viernes en San Miguel 🎓</span>
+                                <i class="fa-solid fa-bolt"></i>
+                            </button>
+                            <button onclick="bulkSetLocation('sofia', 'Alberdi')" class="w-full text-left bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold px-3 py-2 rounded-xl transition-all flex items-center justify-between">
+                                <span>Fines de Semana en Alberdi 🏡</span>
+                                <i class="fa-solid fa-bolt"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calendar -->
+                <div class="lg:col-span-2 bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+                    <div class="flex justify-between items-center mb-6">
+                        <h4 class="font-extrabold text-lg text-slate-800">Calendario de Viajes</h4>
+                        <span class="text-xs text-slate-400 font-medium">Hacé clic en cualquier fecha para cambiar tu estado</span>
+                    </div>
+                    <!-- Calendar Viewport -->
+                    <div id="calendar-sofia" class="space-y-6"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MATCH TAB -->
+        <div id="panel-match" class="tab-panel hidden">
+            <!-- Summary Card -->
+            <div class="grid md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-emerald-50 border border-emerald-150 rounded-3xl p-6 text-center shadow-sm">
+                    <span class="text-xs font-bold text-emerald-600 uppercase tracking-widest">Coincidencias</span>
+                    <h4 class="text-5xl font-extrabold text-emerald-700 mt-2 mb-1" id="matchDaysCount">0</h4>
+                    <p class="text-sm font-semibold text-emerald-800">Días para verse 🤩</p>
+                </div>
+                <div class="bg-amber-50 border border-amber-150 rounded-3xl p-6 text-center shadow-sm">
+                    <span class="text-xs font-bold text-amber-600 uppercase tracking-widest">Ramiro</span>
+                    <h4 class="text-5xl font-extrabold text-amber-700 mt-2 mb-1" id="ramiroSmCount">0</h4>
+                    <p class="text-sm font-semibold text-amber-800">Días en San Miguel</p>
+                </div>
+                <div class="bg-purple-50 border border-purple-150 rounded-3xl p-6 text-center shadow-sm">
+                    <span class="text-xs font-bold text-purple-600 uppercase tracking-widest">Sofía</span>
+                    <h4 class="text-5xl font-extrabold text-purple-700 mt-2 mb-1" id="sofiaSmCount">0</h4>
+                    <p class="text-sm font-semibold text-purple-800">Días en San Miguel</p>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Match List of Dates -->
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+                    <h3 class="font-extrabold text-lg mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-emerald-600"></i>
+                        Fechas de Encuentro
+                    </h3>
+                    <div id="matchDatesList" class="space-y-2 max-h-[450px] overflow-y-auto pr-2">
+                        <!-- List generated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Combined Comparative Calendar -->
+                <div class="lg:col-span-2 bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+                    <div class="flex justify-between items-center mb-6">
+                        <h4 class="font-extrabold text-lg text-slate-800">Calendario de Coincidencias</h4>
+                        <div class="flex gap-4 text-xs font-semibold">
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500"></span> Coinciden 📍</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-200"></span> Sin Match</span>
+                        </div>
+                    </div>
+                    <!-- Calendar Viewport -->
+                    <div id="calendar-match" class="space-y-6"></div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- JS Logic -->
+    <script>
+        // Set fixed start and end date according to constraints: 22nd May 2026 to 20th July 2026
+        const START_DATE = new Date(2026, 4, 22); // Month is 0-indexed (4 = May)
+        const END_DATE = new Date(2026, 6, 20);   // Month is 0-indexed (6 = July)
+
+        // Generate date array
+        const datesArray = [];
+        let currentDate = new Date(START_DATE);
+        while (currentDate <= END_DATE) {
+            datesArray.push(new Date(currentDate));
+            currentDate.setDate(currentDate.getDate() + 1);
+        }
+
+        // State initialization (Default values)
+        // Ramiro Default: Weekdays (Mon-Fri) in San Miguel, Weekends in Santa María
+        // Sofía Default: Weekdays (Mon-Fri) in San Miguel, Weekends in Alberdi
+        let state = {
+            ramiro: {},
+            sofia: {}
+        };
+
+        // Initialize state mappings
+        datesArray.forEach(date => {
+            const dateStr = formatDateKey(date);
+            const dayOfWeek = date.getDay(); // 0 is Sunday, 6 is Saturday
+            const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+
+            // Set Ramiro default
+            state.ramiro[dateStr] = isWeekend ? 'Santa Maria' : 'San Miguel';
+
+            // Set Sofia default
+            state.sofia[dateStr] = isWeekend ? 'Alberdi' : 'San Miguel';
+        });
+
+        // Load local storage if exists
+        if(localStorage.getItem('tucu_match_state')) {
+            try {
+                const savedState = JSON.parse(localStorage.getItem('tucu_match_state'));
+                if (savedState.ramiro && savedState.sofia) {
+                    state = savedState;
+                }
+            } catch (e) {
+                console.error("Error loading saved state", e);
+            }
+        }
+
+        // Helper: Format Date Key as YYYY-MM-DD
+        function formatDateKey(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        // Helper: Format display name for dates
+        const weekdays = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+        const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+        function getSpanishDateString(date) {
+            return `${weekdays[date.getDay()]} ${date.getDate()} de ${months[date.getMonth()]}`;
+        }
+
+        // Save State & Update
+        function saveState() {
+            localStorage.setItem('tucu_match_state', JSON.stringify(state));
+            updateUI();
+        }
+
+        // Switch Tabs
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+                btn.classList.add('text-slate-600', 'hover:text-slate-900');
+            });
+
+            document.getElementById(`panel-${tabId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            activeBtn.classList.remove('text-slate-600', 'hover:text-slate-900');
+            activeBtn.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+
+            updateUI();
+        }
+
+        // Toggle User Location for specific date
+        function toggleLocation(user, dateStr) {
+            if (user === 'ramiro') {
+                state.ramiro[dateStr] = (state.ramiro[dateStr] === 'San Miguel') ? 'Santa Maria' : 'San Miguel';
+            } else if (user === 'sofia') {
+                state.sofia[dateStr] = (state.sofia[dateStr] === 'San Miguel') ? 'Alberdi' : 'San Miguel';
+            }
+            saveState();
+        }
+
+        // Bulk Load (Weeks vs Weekends)
+        function bulkSetLocation(user, location) {
+            datesArray.forEach(date => {
+                const dateStr = formatDateKey(date);
+                const dayOfWeek = date.getDay();
+                const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+
+                if (location === 'San Miguel') {
+                    if (!isWeekend) {
+                        state[user][dateStr] = 'San Miguel';
+                    }
+                } else {
+                    if (isWeekend) {
+                        state[user][dateStr] = location;
+                    }
+                }
+            });
+            saveState();
+        }
+
+        // Group dates by Month for structured rendering
+        function groupDatesByMonth() {
+            const grouped = {};
+            datesArray.forEach(date => {
+                const monthName = months[date.getMonth()] + ' 2026';
+                if (!grouped[monthName]) {
+                    grouped[monthName] = [];
+                }
+                grouped[monthName].push(date);
+            });
+            return grouped;
+        }
+
+        // Render Calendar logic for Individual Profiles
+        function renderIndividualCalendar(user, elementId) {
+            const container = document.getElementById(elementId);
+            container.innerHTML = '';
+
+            const grouped = groupDatesByMonth();
+
+            for (const [monthYear, dates] of Object.entries(grouped)) {
+                const monthDiv = document.createElement('div');
+                monthDiv.className = 'border border-slate-100 rounded-2xl p-4 bg-slate-50/50';
+                
+                // Title of month
+                monthDiv.innerHTML = `<h5 class="font-extrabold text-sm text-slate-700 mb-3 capitalize">${monthYear}</h5>`;
+
+                // Weekday headers
+                const weekdayHeader = document.createElement('div');
+                weekdayHeader.className = 'grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold text-slate-400 mb-2 uppercase';
+                weekdayHeader.innerHTML = weekdays.map(day => `<div>${day}</div>`).join('');
+                monthDiv.appendChild(weekdayHeader);
+
+                // Grid of Days
+                const grid = document.createElement('div');
+                grid.className = 'calendar-grid gap-1.5';
+
+                // Add empty padding elements for offset of the first day in month
+                const firstDayOffset = dates[0].getDay();
+                for (let i = 0; i < firstDayOffset; i++) {
+                    const empty = document.createElement('div');
+                    grid.appendChild(empty);
+                }
+
+                dates.forEach(date => {
+                    const dateStr = formatDateKey(date);
+                    const location = state[user][dateStr];
+                    
+                    const dayBtn = document.createElement('button');
+                    dayBtn.className = `aspect-square rounded-xl text-xs font-bold flex flex-col items-center justify-center relative transition-all border `;
+                    
+                    // Check if is current day (22 May 2026)
+                    const isToday = date.toDateString() === new Date(2026, 4, 22).toDateString();
+
+                    if (location === 'San Miguel') {
+                        // San Miguel styles (Both students share this)
+                        dayBtn.className += ' bg-indigo-600 text-white border-indigo-700 shadow-sm shadow-indigo-100 hover:bg-indigo-700';
+                        dayBtn.innerHTML = `<span>${date.getDate()}</span><span class="text-[8px] opacity-75 mt-0.5">SM</span>`;
+                    } else {
+                        // Native origin style
+                        if (user === 'ramiro') {
+                            dayBtn.className += ' bg-amber-500 text-white border-amber-600 shadow-sm shadow-amber-100 hover:bg-amber-600';
+                            dayBtn.innerHTML = `<span>${date.getDate()}</span><span class="text-[8px] opacity-75 mt-0.5">SMa</span>`;
+                        } else {
+                            dayBtn.className += ' bg-purple-500 text-white border-purple-600 shadow-sm shadow-purple-100 hover:bg-purple-600';
+                            dayBtn.innerHTML = `<span>${date.getDate()}</span><span class="text-[8px] opacity-75 mt-0.5">Alb</span>`;
+                        }
+                    }
+
+                    if (isToday) {
+                        dayBtn.className += ' ring-4 ring-rose-400 ring-offset-2';
+                    }
+
+                    dayBtn.onclick = () => toggleLocation(user, dateStr);
+                    grid.appendChild(dayBtn);
+                });
+
+                monthDiv.appendChild(grid);
+                container.appendChild(monthDiv);
+            }
+        }
+
+        // Render Combined Match Calendar
+        function renderMatchCalendar() {
+            const container = document.getElementById('calendar-match');
+            container.innerHTML = '';
+
+            const listContainer = document.getElementById('matchDatesList');
+            listContainer.innerHTML = '';
+
+            const grouped = groupDatesByMonth();
+            let totalMatches = 0;
+            let ramiroSm = 0;
+            let sofiaSm = 0;
+
+            // Pre-calculate counts
+            datesArray.forEach(date => {
+                const dateStr = formatDateKey(date);
+                if (state.ramiro[dateStr] === 'San Miguel') ramiroSm++;
+                if (state.sofia[dateStr] === 'San Miguel') sofiaSm++;
+                if (state.ramiro[dateStr] === 'San Miguel' && state.sofia[dateStr] === 'San Miguel') {
+                    totalMatches++;
+                }
+            });
+
+            document.getElementById('matchDaysCount').innerText = totalMatches;
+            document.getElementById('matchBadge').innerText = totalMatches;
+            document.getElementById('ramiroSmCount').innerText = ramiroSm;
+            document.getElementById('sofiaSmCount').innerText = sofiaSm;
+
+            for (const [monthYear, dates] of Object.entries(grouped)) {
+                const monthDiv = document.createElement('div');
+                monthDiv.className = 'border border-slate-100 rounded-2xl p-4 bg-slate-50/50';
+                
+                monthDiv.innerHTML = `<h5 class="font-extrabold text-sm text-slate-700 mb-3 capitalize">${monthYear}</h5>`;
+
+                const weekdayHeader = document.createElement('div');
+                weekdayHeader.className = 'grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold text-slate-400 mb-2 uppercase';
+                weekdayHeader.innerHTML = weekdays.map(day => `<div>${day}</div>`).join('');
+                monthDiv.appendChild(weekdayHeader);
+
+                const grid = document.createElement('div');
+                grid.className = 'calendar-grid gap-1.5';
+
+                const firstDayOffset = dates[0].getDay();
+                for (let i = 0; i < firstDayOffset; i++) {
+                    const empty = document.createElement('div');
+                    grid.appendChild(empty);
+                }
+
+                dates.forEach(date => {
+                    const dateStr = formatDateKey(date);
+                    const ramLoc = state.ramiro[dateStr];
+                    const sofLoc = state.sofia[dateStr];
+                    const isMatch = (ramLoc === 'San Miguel' && sofLoc === 'San Miguel');
+
+                    const cell = document.createElement('div');
+                    cell.className = `aspect-square rounded-xl text-xs font-bold flex flex-col items-center justify-center relative border transition-all`;
+
+                    const isToday = date.toDateString() === new Date(2026, 4, 22).toDateString();
+
+                    if (isMatch) {
+                        cell.className += ' bg-emerald-500 text-white border-emerald-600 shadow-md shadow-emerald-100 animate-pulse';
+                        cell.innerHTML = `<span>${date.getDate()}</span><span class="text-[8px] text-emerald-100 mt-0.5">📍 MATCH</span>`;
+                        
+                        // Add to matching list
+                        const listItem = document.createElement('div');
+                        listItem.className = 'p-3 bg-emerald-50 hover:bg-emerald-100 rounded-xl border border-emerald-100 flex justify-between items-center transition-all';
+                        listItem.innerHTML = `
+                            <div>
+                                <p class="text-xs font-extrabold text-emerald-800">${getSpanishDateString(date)}</p>
+                                <p class="text-[10px] text-emerald-600">Ambos en San Miguel 🎓</p>
+                            </div>
+                            <div class="bg-emerald-500 text-white w-7 h-7 rounded-full flex items-center justify-center text-xs">
+                                <i class="fa-solid fa-heart-circle-check"></i>
+                            </div>
+                        `;
+                        listContainer.appendChild(listItem);
+
+                    } else {
+                        cell.className += ' bg-slate-100 text-slate-400 border-slate-200';
+                        cell.innerHTML = `<span>${date.getDate()}</span>`;
+                    }
+
+                    if (isToday) {
+                        cell.className += ' ring-4 ring-rose-400 ring-offset-2';
+                    }
+
+                    grid.appendChild(cell);
+                });
+
+                monthDiv.appendChild(grid);
+                container.appendChild(monthDiv);
+            }
+
+            if (totalMatches === 0) {
+                listContainer.innerHTML = `
+                    <div class="p-6 text-center text-slate-400">
+                        <i class="fa-regular fa-face-frown text-3xl mb-3 block"></i>
+                        <p class="text-xs font-semibold">Todavía no coinciden ningún día.</p>
+                        <p class="text-[10px] mt-1">¡Carguen más días en San Miguel!</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Generate Short Shareable Code
+        function generateShareCode() {
+            // Compressed format: R-[comma-separated list of SM dates]|S-[comma-separated list of SM dates]
+            const ramiroSmDates = Object.keys(state.ramiro).filter(d => state.ramiro[d] === 'San Miguel').map(d => d.slice(5)); // only mm-dd to save space
+            const sofiaSmDates = Object.keys(state.sofia).filter(d => state.sofia[d] === 'San Miguel').map(d => d.slice(5));
+
+            const payload = {
+                r: ramiroSmDates,
+                s: sofiaSmDates
+            };
+
+            const code = btoa(JSON.stringify(payload));
+            document.getElementById('shareCodeInput').value = code;
+        }
+
+        // Copy Code helper
+        function copyShareCode() {
+            const input = document.getElementById('shareCodeInput');
+            input.select();
+            input.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(input.value);
+            
+            // Show toast/alert
+            alert("¡Código de viaje copiado con éxito! Mandáselo a tu partner por WhatsApp para cruzar los calendarios.");
+        }
+
+        // Import Code
+        function importPartnerCode() {
+            const codeInput = document.getElementById('importCodeInput').value.trim();
+            if (!codeInput) {
+                alert("Por favor, pegá un código válido primero.");
+                return;
+            }
+
+            try {
+                const decoded = JSON.parse(atob(codeInput));
+                
+                // Reset matching to default (origin) first, then overwrite with loaded matches
+                datesArray.forEach(date => {
+                    const dateStr = formatDateKey(date);
+                    const dayOfWeek = date.getDay();
+                    const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+
+                    if (decoded.r) {
+                        const mStr = dateStr.slice(5);
+                        state.ramiro[dateStr] = decoded.r.includes(mStr) ? 'San Miguel' : (isWeekend ? 'Santa Maria' : 'San Miguel');
+                    }
+                    if (decoded.s) {
+                        const mStr = dateStr.slice(5);
+                        state.sofia[dateStr] = decoded.s.includes(mStr) ? 'San Miguel' : (isWeekend ? 'Alberdi' : 'San Miguel');
+                    }
+                });
+
+                saveState();
+                alert("¡Calendario importado y cruzado de forma exitosa! Revisá los resultados en la pestaña de Match.");
+                switchTab('match');
+
+            } catch (e) {
+                alert("Código inválido. Asegurate de copiar el bloque de texto completo que te mandó tu partner.");
+                console.error(e);
+            }
+        }
+
+        // Master UI Update Coordinator
+        function updateUI() {
+            renderIndividualCalendar('ramiro', 'calendar-ramiro');
+            renderIndividualCalendar('sofia', 'calendar-sofia');
+            renderMatchCalendar();
+            generateShareCode();
+        }
+
+        // Initial Exec
+        updateUI();
+    </script>
+</body>
+</html>
+```eof
+
+### ¿Cómo funciona la sincronización ultraliviana?
+1. **Paso 1 (Carga):** Entrás a la aplicación. Haces clic en la pestaña "Ramiro" y marcas tus días (los que están en naranja serán de viaje a Santa María, y los que queden en azul serán en San Miguel). Sofía hace lo mismo desde su pestaña.
+2. **Paso 2 (Sincronización):** En la sección superior hay un bloque llamado **"Sincronizar Calendarios"**. Hacés clic en "Copiar", se te generará una cadena de texto encriptada muy corta (ej. `eyJyIjpbIjA1LTIyIi...`) y se la mandás por WhatsApp a Sofía.
+3. **Paso 3 (Resultado):** Ella pega ese código en la caja de la derecha y hace clic en "Cargar". ¡Magia! El sistema unifica automáticamente el calendario de ambos y enciende en un verde esmeralda brillante con ícono de corazón todos los días donde coincidan para salir a tomar mates o estudiar en San Miguel.
+
+¡Tu visualizador de calendario cruzado de TucuMatch para Ramiro y Sofía está listo para ser guardado e implementado en GitHub Pages! Decime si querés sumar algún detalle.
